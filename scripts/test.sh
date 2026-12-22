@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 postgres="$(grep -o 'pgvector/pgvector:[^ ]*' infrastructure/docker-compose.yml)"
 docker build --quiet --tag knowledge-tests --file - service <<END > /dev/null
-FROM ghcr.io/astral-sh/uv:0.9 AS uv
+FROM ghcr.io/astral-sh/uv:0.14 AS uv
 FROM $postgres
 COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml /
