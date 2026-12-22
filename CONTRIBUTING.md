@@ -52,4 +52,4 @@ A pull request with one of these labels makes a release when it is merged into `
 
 Without a label nothing is released either. Do not change version numbers by hand.
 
-Every release has the server image `ghcr.io/vnkk8/shared-knowledge`. The image is as private as you set it on GitHub, no matter whether this repository is public.
+Every release has the server image `ghcr.io/vnkk8/shared-knowledge`. Everybody can fetch it, without an account.

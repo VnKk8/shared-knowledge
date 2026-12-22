@@ -13,7 +13,7 @@ This guide starts from nothing. You need no knowledge of databases. Do the steps
 ## What you need
 
 - **A computer that stays on,** with [Docker](https://docs.docker.com/get-docker/) and Git. To try it, your own PC is enough.
-- **Access to this repository** on GitHub, and **Python 3.10 or newer** for step 2.
+- **Python 3.10 or newer** for step 2.
 - **The address, the key and the name of the embedding model.** That is the model that turns a sentence into numbers. The people who run your language model know all three.
 - **A Bash terminal.** On Linux and macOS it is the normal one. On Windows open **Git Bash** (it comes with Git) and type this line first, every time you open it. Without it, Windows changes some of the paths below:
 
@@ -38,13 +38,7 @@ cd shared-knowledge
 
 **You should see** the folders `docs`, `infrastructure` and `service` when you type `ls`.
 
-The server itself comes as a finished image. **Only as long as that image is private,** Docker has to sign in once. On GitHub, open [a new token](https://github.com/settings/tokens/new?scopes=read:packages&description=Shared%20knowledge%20server), leave only `read:packages` selected and press **Generate token**. The account must be able to see this repository. Then type this with your own GitHub name. Docker asks for a password: paste the token. You see nothing while you paste, that is normal.
-
-```text
-docker login ghcr.io -u your-github-name
-```
-
-**You should see** `Login Succeeded`.
+The server itself comes as a finished image. Docker fetches it by itself in step 3, without an account.
 
 ## 2. Try the embedding model
 
@@ -245,7 +239,7 @@ docker compose logs --tail 50 knowledge
 |---|---|
 | `no configuration file provided` | You are in the wrong folder. Go to `shared-knowledge/infrastructure` |
 | `Set POSTGRES_PASSWORD in .env` | The file `.env` is missing or a password in it is empty. If it is missing, do step 3 again. **Never do that while there is one:** the new passwords would not fit the database that you have |
-| `denied` or `unauthorized` when Docker fetches the image | Docker is not signed in, or the token has expired. Do the second part of [step 1](#1-get-the-files) again |
+| `denied` or `unauthorized` when Docker fetches the image | An old sign-in of Docker is in the way. Type `docker logout ghcr.io` and try it again |
 | `port is already allocated` | Another program uses port 8100. Write another one into `.env`: `KNOWLEDGE_LISTEN=127.0.0.1:8200`. Start again, and write 8200 instead of 8100 in every line of this guide |
 | `"embeddings": false`, or `"by_meaning": false` in an answer | The embedding model does not answer. The search still works, but only by words. Do step 2 again. If that works, a proxy may be in between: ask for the internal address of the model to be left out of the proxy in the settings of Docker |
 | `CERTIFICATE_VERIFY_FAILED` in step 2 | The model has a certificate of your company. Ask for its `.pem` file and copy it into the folder `infrastructure/certificates`. For step 2, type `export SSL_CERT_FILE=infrastructure/certificates/company.pem` and try again. For the server, write `SSL_CERT_FILE=/certificates/company.pem` into `.env` and start again |
