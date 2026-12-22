@@ -107,7 +107,7 @@ A team changes only its own entries. **A bot may update, but not remove, bring b
 | Other capitals, another space, a missing full stop | The same entry. The proof is added to it | Step 1 |
 | The same sentence about another page | A second entry, because it is a second fact | Step 1 |
 | **Other words** | **A second entry.** The search finds both, so nothing is lost, but the proofs do not add up and a correction reaches only one of them | Step 1 |
-| **Other words** | A language model compares it with the most similar entries before it is saved. *The same:* the old one gets the proof. *A contradiction:* the old one becomes doubtful. *New:* it is saved | Step 2 |
+| **Other words** | A language model compares it with the most similar entries before it is saved. *The same:* the old one gets the proof. *A contradiction:* the old one becomes doubtful. *New:* it is saved | Step 2. For its own answers, Hive does it already |
 
 Words and numbers alone cannot decide this. "At most 20 pieces" and "At most 30 pieces" look almost the same and contradict each other. In step 1 it does little harm, because the content comes from one import. With bots that run every night it would, so there are no nights without it.
 
@@ -274,7 +274,7 @@ What the first try taught us is in the rules above: one rule in one entry, and t
 | Any key could say "I compared the quote" | A right of its own |
 | A wrong objection could never be cleared | A person of the owning team can dismiss it |
 | A search by meaning looked at only 40 entries once there were many | The index is told to look at 400 |
-| The embedding model did not answer, and a search waited for minutes | 5 seconds, then the search by words answers alone |
+| The embedding model did not answer, and a search waited for minutes | 3 seconds, then the search by words answers alone |
 | A backup could not be restored on a new server | It is part of the tests |
 | Another embedding model with the same size would have mixed two kinds of numbers | The database knows which model it was filled with |
 | A closed bug looked like a known open one | Its text begins with how it ended |

@@ -151,7 +151,9 @@ The automatic connection for AI agents is the next step. It is built when the se
 
 ### Hive
 
-You do this once for the whole Hive server. The engineers do nothing. The database has to be **newer than 0.1.0**.
+You do this once for the whole Hive server. The engineers do nothing.
+
+**First update the database.** It has to be newer than 0.1.0, see [When there is a new version](#when-there-is-a-new-version). With 0.1.0 the test in Hive is green too, but many answers then stay inside one team.
 
 1. Every team in Hive needs a team here too, see step 4.
 2. Make one key for all of them, in the folder `infrastructure`:
@@ -161,7 +163,27 @@ You do this once for the whole Hive server. The engineers do nothing. The databa
    ```
 
    **You should see** the key, once. Copy it.
-3. In the monitor of Hive, open **Knowledge base** as an admin. Write the address of the database, for example `https://knowledge.example.com`, and the key.
+3. In the monitor of Hive, open **Knowledge base** as an admin. Write the key and the address of the database. It is the address as the **Hive server** sees it:
+
+   | Where Hive runs | Address |
+   |---|---|
+   | On another server | `https://knowledge.example.com`, see step 6 |
+   | On the same server, without Docker | `http://127.0.0.1:8100` |
+   | On the same server, in Docker | `http://knowledge:8100`, after the step below |
+
+   Only for the last one: `127.0.0.1` would be the container of Hive itself, so both need one network. In the folder of **Hive**, next to its `docker-compose.yml`, make the file `docker-compose.override.yml`:
+
+   ```yaml
+   services:
+     hive:
+       networks: [default, knowledge]
+   networks:
+     knowledge:
+       name: shared-knowledge_default
+       external: true
+   ```
+
+   Then type `docker compose up -d` there.
 4. Look at the names of your teams on that page. Hive writes "Team A" as `team-a`. If a team has another name here, write it into the field.
 5. Press **Test**, then **Save**.
 
@@ -170,6 +192,14 @@ You do this once for the whole Hive server. The engineers do nothing. The databa
 When a new team comes to Hive, add it here too: `docker compose run --rm admin add-team search "Search"`, then `docker compose run --rm admin add-to-team hive search`. Until then this team works in Hive as before, only without the database.
 
 If the database is away, Hive goes on and saves its answers later.
+
+**Remove a wrong answer.** Hive names the number of an entry, for example "entry 17". Only a person can remove it, with a key of their own. Make it once: `docker compose run --rm admin add-client ann "Ann" --teams payments --may-remove`. Then:
+
+```sh
+curl https://knowledge.example.com/v1/entries/17/remove -H "Authorization: Bearer <key of the person>" -d '{"why": "The limit is 60, not 50."}'
+```
+
+Hive looks before it shows an entry again, so it does not tell anybody a removed one.
 
 ### What you can prepare now
 

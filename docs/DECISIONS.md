@@ -12,7 +12,7 @@ What the [design](DESIGN.md) does not say, what was decided, and what it costs i
 | A text that the model refuses is not sent again | It is found only by its words until somebody rewords it |
 | English filler words are left out, Bulgarian ones only count little | Long Bulgarian questions are a bit slower |
 | Entries limited to other teams still take some of the 100 places in the search by meaning | A team could miss an entry if hundreds of limited ones are nearer |
-| A model that sends its answer byte by byte can hold a search for longer than 5 seconds | Slow searches until it is repaired |
+| A model that sends its answer byte by byte can hold a search for longer than 3 seconds | Slow searches until it is repaired |
 
 ## Entries, doubts and rights
 

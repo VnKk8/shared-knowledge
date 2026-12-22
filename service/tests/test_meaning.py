@@ -31,6 +31,19 @@ def memories(db):
     return [text for text, in db.admin.execute("SELECT payload ->> 'data' FROM mem0.memories WHERE payload ->> 'user_id' = 'shared' ORDER BY 1")]
 
 
+def test_a_model_that_hangs_leaves_time_for_the_search_by_words(db, embeddings):
+    """Programs such as Hive wait 5 seconds for the whole answer."""
+    m = Meaning(db.settings(EMBEDDING_URL=embeddings.url))
+    embeddings.down()
+    start = time.monotonic()
+    with pytest.raises(Unavailable):
+        m.near("how many pieces")
+    took = time.monotonic() - start
+    embeddings.up()
+    m.close()
+    assert took < 4, took
+
+
 def test_a_new_entry_is_found_by_meaning(store, meaning):
     cart, voucher = save(store, "At most 20 pieces fit in the cart."), save(store, "A voucher is rejected when it is used again.", Caller("bot-b", "b"))
     assert waiting(store) == 2 and catch_up(store, meaning) == 2 and waiting(store) == 0
