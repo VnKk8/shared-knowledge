@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.local/
+.venv/
+__pycache__/
+*.egg-info/
+infrastructure/certificates/*
+!infrastructure/certificates/.gitkeep
+infrastructure/docker-compose.override.yml
+*.jsonl
+*.csv
+!service/tests/data/*
+knowledge.sql

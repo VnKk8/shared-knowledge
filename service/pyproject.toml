@@ -1,0 +1,31 @@
+[project]
+name = "knowledge"
+version = "0.1.0"
+description = "One database of what all teams and their agents have found out"
+requires-python = ">=3.12"
+dependencies = [
+  "mem0ai==2.2.1",
+  "psycopg[binary]==3.3.10",
+  "psycopg-pool==3.3.4",
+  "pydantic==2.14.4",
+  "starlette==1.11.2",
+  "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["knowledge"]
+
+[tool.setuptools.package-data]
+knowledge = ["tables/*.sql", "redact.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]

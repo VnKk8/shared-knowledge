@@ -1,0 +1,65 @@
+name: shared-knowledge
+
+x-knowledge: &knowledge
+  image: ghcr.io/vnkk8/shared-knowledge:${KNOWLEDGE_VERSION:-latest}
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    environment:
+      POSTGRES_DB: knowledge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck: # with -h, because the first start answers on the socket before it is ready
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d knowledge"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Brings the tables up to date at every start and ends. Also for teams and keys: docker compose run --rm admin --help
+  # Only this one knows the password of the administrator.
+  admin:
+    <<: *knowledge
+    entrypoint: ["python", "-m", "knowledge.admin"]
+    command: ["init"]
+    environment:
+      KNOWLEDGE_ADMIN_URL: postgresql://postgres@postgres/knowledge
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      KNOWLEDGE_SERVICE_PASSWORD: ${KNOWLEDGE_SERVICE_PASSWORD:?Set KNOWLEDGE_SERVICE_PASSWORD in .env}
+      KNOWLEDGE_MEM0_PASSWORD: ${KNOWLEDGE_MEM0_PASSWORD:?Set KNOWLEDGE_MEM0_PASSWORD in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-embedding}
+      EMBEDDING_SIZE: ${EMBEDDING_SIZE:-1024}
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  knowledge:
+    <<: *knowledge
+    environment:
+      KNOWLEDGE_DB_HOST: postgres
+      KNOWLEDGE_SERVICE_PASSWORD: ${KNOWLEDGE_SERVICE_PASSWORD:?Set KNOWLEDGE_SERVICE_PASSWORD in .env}
+      KNOWLEDGE_MEM0_PASSWORD: ${KNOWLEDGE_MEM0_PASSWORD:?Set KNOWLEDGE_MEM0_PASSWORD in .env}
+      EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL in .env}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-embedding}
+      EMBEDDING_SIZE: ${EMBEDDING_SIZE:-1024}
+      KNOWLEDGE_MIN_SIMILARITY: ${KNOWLEDGE_MIN_SIMILARITY:-}
+      KNOWLEDGE_MIN_WORDS: ${KNOWLEDGE_MIN_WORDS:-}
+      SSL_CERT_FILE: ${SSL_CERT_FILE:-}
+    volumes:
+      - ./certificates:/certificates:ro
+    ports:
+      - "${KNOWLEDGE_LISTEN:-127.0.0.1:8100}:8100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      admin:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

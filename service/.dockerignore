@@ -1,0 +1,4 @@
+*
+!pyproject.toml
+!knowledge
+**/__pycache__

@@ -1,0 +1,17 @@
+# Changelog
+
+What is new in each version, for the people who run the server or connect something to it.
+
+Every pull request that changes something for them adds a line under **Unreleased**. The release turns it into the new version.
+
+## Unreleased
+
+The first version. **A trial version:** it was tested with made-up data only. Whether the search finds the right entries in real content is measured next, see [MEASURING.md](docs/MEASURING.md).
+
+- **One database for all teams.** Everybody with a key can ask it. Each entry belongs to a team and has a proof.
+- **Search by meaning and by words,** with your own embedding model. If the model does not answer, the search by words goes on.
+- **Entries stay true.** They can be confirmed, doubted, corrected and removed. Nothing gets lost: every change is kept, and removed entries can come back. Programs cannot remove anything, only people.
+- **Passwords, keys and email addresses** are taken out before anything is stored.
+- **Import** of solved failures and closed bugs, and a measurement of the search with your own questions.
+- **Ready-made server image** and [INSTALL](INSTALL.md), step by step from nothing.
+- **Not connected yet:** agents and Hive do not ask or save by themselves.

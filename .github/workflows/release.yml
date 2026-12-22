@@ -1,0 +1,157 @@
+name: release
+
+# Tests, commits and tags the version, publishes the image and creates the GitHub release.
+#
+# Two ways to start it:
+#   1. Merging a pull request into main that has one of the labels release:patch, release:minor or release:major.
+#      Merged pull requests without one of these labels release nothing.
+#   2. Manually, only by the owner: Actions -> release -> Run workflow, then pick patch, minor or major (or type an exact version).
+#
+# main and the version tags are protected. Only the key RELEASE_KEY may write there without a pull request. It lies in the
+# environment "release", which only runs on main can open.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: Or an exact version instead, e.g. 0.1.0 (leave empty to use the bump above)
+        type: string
+        required: false
+      dry_run:
+        description: Only test and build, release nothing
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Decide the version
+    if: inputs.dry_run || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.actor == github.repository_owner))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BUMP: ${{ inputs.bump }}
+          EXACT: ${{ inputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            RELEASE="${EXACT:-$BUMP}"
+          else
+            LABELS=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")')
+            echo "Labels on the merged pull request: ${LABELS:-none}"
+            case ",$LABELS," in
+              *,release:major,*) RELEASE=major ;;
+              *,release:minor,*) RELEASE=minor ;;
+              *,release:patch,*) RELEASE=patch ;;
+              *) RELEASE="" ;;
+            esac
+          fi
+          if [ -z "$RELEASE" ]; then
+            echo "::notice::No release:patch, release:minor or release:major label on a merged pull request, so nothing is released."
+          else
+            echo "Release: $RELEASE"
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test
+    needs: plan
+    if: needs.plan.outputs.release != ''
+    uses: ./.github/workflows/test.yml
+    with:
+      release: ${{ needs.plan.outputs.release }}
+
+  release:
+    name: Release
+    needs: [plan, test]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 15
+    # Only here, so that a merge without a label never pushes a waiting release out of the queue.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write # create the GitHub release
+      packages: write # the image
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_KEY }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+          path: image
+      - name: Commit and tag the version
+        id: version
+        env:
+          RELEASE: ${{ needs.plan.outputs.release }}
+        run: |
+          VERSION="$(python3 scripts/version.py "$RELEASE")"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists. Choose a higher version."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "v$VERSION"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      # Before the tag, so that every version that exists has its image.
+      - name: Push the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+          docker load -i image/image.tar.gz
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          if [ "$PRIVATE" = true ] && DOCKER_CONFIG="$(mktemp -d)" docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "::error::Everybody can fetch $IMAGE, although this repository is private. Make the package private in its settings on GitHub."
+            exit 1
+          fi
+      - name: Push the version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Both or neither: a tag must not appear if main has moved on in the meantime.
+          if ! git push --atomic origin HEAD:main "v$VERSION"; then
+            echo "::error::main has changed since this release was started. Start it again: Actions -> release -> Run workflow."
+            exit 1
+          fi
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # What stands in the changelog under this version. Its links have to work outside the repository too.
+          awk -v version="$VERSION" '/^## / {on = $2 == version; next} on' CHANGELOG.md | sed -E "s#\]\((docs/|[A-Z])#](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/\1#g" > notes.md
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --title "v$VERSION" --notes-file notes.md
+      # At the very end: if this fails, the release is complete all the same.
+      - name: Call the image the latest one
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          docker tag "ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION" "ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+          docker push "ghcr.io/${GITHUB_REPOSITORY,,}:latest"

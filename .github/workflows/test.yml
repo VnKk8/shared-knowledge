@@ -1,0 +1,72 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: Test the image as this version and keep it for the release
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/test.sh
+
+  # INSTALL.md, word for word: whoever follows it has to end up with a service that works.
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the image
+        env:
+          RELEASE: ${{ inputs.release }}
+        working-directory: infrastructure
+        run: |
+          if [ -n "$RELEASE" ]; then python3 ../scripts/version.py "$RELEASE"; fi
+          export POSTGRES_PASSWORD=- KNOWLEDGE_SERVICE_PASSWORD=- KNOWLEDGE_MEM0_PASSWORD=- EMBEDDING_URL=- "$(grep ^KNOWLEDGE_VERSION= .env.example)"
+          docker compose -f docker-compose.yml -f docker-compose.build.yml build knowledge
+          echo "IMAGE=$(docker compose config --images | grep shared-knowledge | head -1)" >> "$GITHUB_ENV"
+      - name: Fill in .env and stand in for the embedding model
+        run: |
+          sed -i 's|^EMBEDDING_URL=$|EMBEDDING_URL=http://embeddings:9000/v1|' infrastructure/.env.example
+          printf '%s\n' 'services:' '  embeddings:' "    image: $IMAGE" '    command: ["python", "/stand_in.py", "9000"]' '    volumes: ["../service/tests/stand_in.py:/stand_in.py:ro"]' \
+            '    healthcheck: {test: ["CMD", "python", "-c", "import socket; socket.create_connection((\"127.0.0.1\", 9000), 2)"], interval: 1s, retries: 30}' '  knowledge:' '    depends_on: {embeddings: {condition: service_healthy}}' > infrastructure/docker-compose.override.yml
+      - name: Follow INSTALL.md
+        run: |
+          part() { awk -v from="$1" -v to="$2" '$0 ~ "^## " from {on=1} $0 ~ "^## " to {on=0} /^```/ {code = on && $0 == "```bash"; next} code' INSTALL.md; }
+          { echo 'set -euxo pipefail'; part 3 Backup; } > start.sh
+          { echo 'set -euxo pipefail; cd infrastructure'; part Backup Restore; } > backup.sh
+          { echo 'set -euxo pipefail; cd infrastructure'; part Restore When; } > restore.sh
+          wc -l start.sh backup.sh restore.sh
+          source start.sh; cd ..
+          ask() { curl -sS --fail-with-body http://127.0.0.1:8100/v1/search -H "Authorization: Bearer $KNOWLEDGE_KEY" -d '{"question": "How many pieces fit in the basket?"}' | tee answer.json; echo; python3 -c 'import json; a = json.load(open("answer.json")); assert a["by_meaning"] and "At most 20" in a["entries"][0]["text"], a'; }
+          ask
+          bash backup.sh
+          (cd infrastructure && docker compose down -v)
+          bash restore.sh
+          ask
+          test "$(cd infrastructure && docker compose exec -T knowledge id -u)" = 1000
+          ! (cd infrastructure && docker compose exec -T knowledge env) | grep -i 'PGPASSWORD\|ADMIN_URL'
+      # What was tested here is what gets released.
+      - if: inputs.release
+        run: docker save "$IMAGE" | gzip > image.tar.gz
+      - if: inputs.release
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1
+      - if: failure()
+        working-directory: infrastructure
+        run: docker compose ps -a; docker compose logs --no-color | tail -150
