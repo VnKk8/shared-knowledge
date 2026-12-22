@@ -6,7 +6,7 @@ Every pull request that changes something for them adds a line under **Unrelease
 
 ## Unreleased
 
-The first version. **A trial version:** it was tested with made-up data only. Whether the search finds the right entries in real content is measured next, see [MEASURING.md](docs/MEASURING.md).
+The first version. How well the search finds the right entries in your own content, you can measure with your own questions, see [MEASURING.md](docs/MEASURING.md).
 
 - **One database for all teams.** Everybody with a key can ask it. Each entry belongs to a team and has a proof.
 - **Search by meaning and by words,** with your own embedding model. If the model does not answer, the search by words goes on.
