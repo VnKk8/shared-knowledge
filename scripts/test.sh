@@ -9,7 +9,7 @@ FROM ghcr.io/astral-sh/uv:0.14 AS uv
 FROM $postgres
 COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml /
-RUN uv venv --python 3.12 /venv && uv pip install --python /venv -r /pyproject.toml --extra test
+RUN uv venv --python 3.15 /venv && uv pip install --python /venv -r /pyproject.toml --extra test
 ENV PATH=/venv/bin:\$PATH PYTHONPATH=/service PYTHONDONTWRITEBYTECODE=1
 WORKDIR /service
 END

@@ -28,4 +28,5 @@ knowledge = ["tables/*.sql", "redact.json"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-filterwarnings = ["ignore::DeprecationWarning"]
+# What other packages still use is theirs to fix. Our own code may not use anything deprecated.
+filterwarnings = ["ignore::DeprecationWarning", "error::DeprecationWarning:knowledge", "error::PendingDeprecationWarning:knowledge"]
