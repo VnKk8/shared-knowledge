@@ -34,7 +34,7 @@ def test_what_comes_back(store, meaning):
     found = find(store, meaning, C, "How many pieces fit in the cart?")
     assert found["by_meaning"] is True
     [entry] = found["entries"]
-    assert set(entry) == {"id", "kind", "text", "about", "team", "trust", "state", "wording", "check_again", "applies_to", "confirmed_at", "similarity", "words", "proofs", "proof", "objection"}
+    assert set(entry) == {"id", "kind", "text", "about", "team", "trust", "state", "wording", "check_again", "applies_to", "visible_to", "confirmed_at", "similarity", "words", "proofs", "proof", "objection"}
     assert (entry["id"], entry["team"], entry["trust"], entry["state"], entry["check_again"], entry["applies_to"], entry["proofs"]) == (id, "a", "stated", "valid", False, {"brand": "north"}, 2)
     assert entry["wording"] == store.read(A, id)["wording"]
     assert (entry["proof"]["proof"], entry["proof"]["link"], entry["proof"]["quote"]) == ("ticket", "SHOP-7", None)
@@ -122,6 +122,15 @@ def test_a_limited_entry_never_reaches_another_team(store, meaning):
     for how in HOWS:
         assert ids(find(store, meaning, A, "voucher again", how=how)) == ids(find(store, meaning, B, "voucher again", how=how)) == [id]
         assert find(store, meaning, C, "voucher again", how=how)["entries"] == []
+
+
+def test_it_says_who_may_read_an_entry(store, meaning):
+    """So a program that passes it on knows whom it may tell."""
+    save(store, "The hidden voucher works again and again.", visible_to=["b"])
+    save(store, "Everybody may use the voucher once.")
+    save(store, "This voucher is a secret of our team.", visible_to=[])
+    found = {e["text"].split()[0]: e["visible_to"] for e in find(store, meaning, A, "voucher", how="words")["entries"]}
+    assert found == {"The": ["b"], "Everybody": None, "This": []}
 
 
 def test_the_numbers_show_nothing_of_limited_entries(store, meaning):

@@ -6,6 +6,8 @@ Every pull request that changes something for them adds a line under **Unrelease
 
 ## Unreleased
 
+- **The search says who may read an entry** (`visible_to`), so that a program that passes answers on, such as Hive, knows whom it may tell.
+
 ## 0.1.0 (2026-12-22)
 
 The first version. How well the search finds the right entries in your own content, you can measure with your own questions, see [MEASURING.md](docs/MEASURING.md).
