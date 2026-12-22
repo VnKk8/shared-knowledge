@@ -41,7 +41,7 @@ class RefusedText(Exception):
 
 
 class Meaning:
-    def __init__(self, settings: Settings, timeout: float = 5, rest: float = 20):
+    def __init__(self, settings: Settings, timeout: float = 3, rest: float = 20):
         """rest: how many seconds searches go on without the model after it did not answer."""
         self.settings = settings
         self.rest, self._resting_until, self._asked_at, self._compared_at, self._alive, self._same = rest, 0.0, 0.0, -math.inf, False, False

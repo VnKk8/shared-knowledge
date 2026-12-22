@@ -52,7 +52,7 @@ def find(store: Store, meaning: Meaning, who: Caller, question: str, *, limit: i
         said = "FROM sightings s WHERE s.entry_id = e.id AND s.wording = e.wording AND s.result ="
         last = "SELECT jsonb_build_object('team', s.team_id, 'proof', s.proof, 'link', s.link, 'quote', s.quote, 'checked', s.checked, 'seen_at', s.seen_at)"
         entries = {e["id"]: e for e in _rows(
-            c, "SELECT id, kind, text, about, team_id AS team, trust, state, wording, coalesce(check_after < now() AND check_after > coalesce(confirmed_at, '-infinity'), false) AS check_again, applies_to, confirmed_at, "
+            c, "SELECT id, kind, text, about, team_id AS team, trust, state, wording, coalesce(check_after < now() AND check_after > coalesce(confirmed_at, '-infinity'), false) AS check_again, applies_to, visible_to, confirmed_at, "
                f"(SELECT count(*) {said} 'confirmed') AS proofs, ({last} {said} 'confirmed' ORDER BY s.seen_at DESC, s.id DESC LIMIT 1) AS proof, "
                f"({last} {said} 'contradicted' ORDER BY s.seen_at DESC, s.id DESC LIMIT 1) AS objection "
                "FROM entries e WHERE id = ANY (%s)", best)}

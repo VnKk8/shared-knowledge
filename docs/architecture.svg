@@ -127,5 +127,5 @@
 <rect x="26" y="1108" width="1160" height="74" rx="16" fill="#2c3550" filter="url(#brush)"/>
 <text x="54" y="1154" font-size="24" fill="#f4e9cf" font-weight="700" text-anchor="start">PostgreSQL with pgvector</text>
 <text x="1158" y="1154" font-size="17" fill="#c9cfe0" font-weight="400" text-anchor="end">our tables and the memories of Mem0</text>
-<text x="40" y="1224" font-size="18" fill="#5d5a66" font-weight="400" text-anchor="start">Built so far: the service with its API, the tables and Mem0. MCP, our LLM and the connections to agents, bots and Hive come next.</text>
+<text x="40" y="1224" font-size="18" fill="#5d5a66" font-weight="400" text-anchor="start">Built so far: the service with its API, the tables and Mem0. Hive connects from its version 0.2.0 on. MCP, our LLM and the connections to agents and bots come next.</text>
 </svg>
