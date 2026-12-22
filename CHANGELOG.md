@@ -6,6 +6,7 @@ Every pull request that changes something for them adds a line under **Unrelease
 
 ## Unreleased
 
+- **Hive can use the database,** from Hive 0.2.0 on: it asks when a check fails and saves what was settled. How to connect it: [INSTALL](INSTALL.md#hive).
 - **The search says who may read an entry** (`visible_to`), so that a program that passes answers on, such as Hive, knows whom it may tell.
 
 ## 0.1.0 (2026-12-22)

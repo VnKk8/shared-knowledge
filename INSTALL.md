@@ -145,9 +145,31 @@ The database works on its own. Hive and your AI agents also work without it. Con
 |---|---|
 | Everything that can send a web request: a script, a CI job, a bot | **Works,** see below |
 | AI agents, for example in OpenCode | **Not automatic yet.** They do not search or save by themselves |
-| Hive | **Not automatic yet.** Hive still forgets its answers when it restarts |
+| [Hive](https://github.com/VnKk8/Hive-Mind) 0.2.0 or newer | **Works,** see below. Hive asks the database when a check fails and saves there what was settled |
 
-The two automatic connections are the next step. They are built when the search has shown that it finds the right entries in real content: [how we measure that](docs/MEASURING.md).
+The automatic connection for AI agents is the next step. It is built when the search has shown that it finds the right entries in real content: [how we measure that](docs/MEASURING.md).
+
+### Hive
+
+You do this once for the whole Hive server. The engineers do nothing. The database has to be **newer than 0.1.0**.
+
+1. Every team in Hive needs a team here too, see step 4.
+2. Make one key for all of them, in the folder `infrastructure`:
+
+   ```sh
+   docker compose run --rm admin add-client hive "Hive" --teams payments,orders
+   ```
+
+   **You should see** the key, once. Copy it.
+3. In the monitor of Hive, open **Knowledge base** as an admin. Write the address of the database, for example `https://knowledge.example.com`, and the key.
+4. Look at the names of your teams on that page. Hive writes "Team A" as `team-a`. If a team has another name here, write it into the field.
+5. Press **Test**, then **Save**.
+
+   **You should see** "The knowledge base answers for all ... teams." If a team is missing, Hive names it.
+
+When a new team comes to Hive, add it here too: `docker compose run --rm admin add-team search "Search"`, then `docker compose run --rm admin add-to-team hive search`. Until then this team works in Hive as before, only without the database.
+
+If the database is away, Hive goes on and saves its answers later.
 
 ### What you can prepare now
 
@@ -156,12 +178,6 @@ The two automatic connections are the next step. They are built when the search 
 1. Make a key as in step 4, in the folder `infrastructure`: `docker compose run --rm admin add-client payments-agents "Agents of Payments" --teams payments`.
 2. Store it as the secret `KNOWLEDGE_KEY`: in your CI system where it keeps its secrets, on a PC as an environment variable.
 3. The connection will be a few lines in the settings file of the agents, for example `opencode.json`. If a team has that file in its repository, it is done once for everybody. **Never write the key itself into a file.**
-
-**Hive,** once for the whole server:
-
-1. Every team in Hive needs a team here too, see step 4.
-2. Make one key for all of them: `docker compose run --rm admin add-client hive "Hive" --teams payments,orders`.
-3. Keep the key. Hive will get two settings, the address and this key.
 
 **Content:** load the solved failures of a team and its closed bugs, see [MEASURING.md](docs/MEASURING.md#1-the-content).
 

@@ -2,7 +2,7 @@
 
 One database for what the teams know. Every AI framework can ask it and add to it, so an agent in one team can use what an agent in another team has already found out.
 
-**State:** step 1 is built: the service with its tables, the search by meaning and by words, the import, and a measurement. It was tested with made-up data. Whether it finds the right entry in real content is what comes next, see [MEASURING.md](docs/MEASURING.md). Agents, bots and Hive are not connected yet.
+**State:** step 1 is built: the service with its tables, the search by meaning and by words, the import, and a measurement. It was tested with made-up data. Whether it finds the right entry in real content is what comes next, see [MEASURING.md](docs/MEASURING.md). [Hive](https://github.com/VnKk8/Hive-Mind) can use it from version 0.2.0 on, see [INSTALL](INSTALL.md#hive). Agents and bots are not connected yet.
 
 **[Install it](INSTALL.md)**, step by step from nothing.
 

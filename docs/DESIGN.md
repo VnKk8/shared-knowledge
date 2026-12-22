@@ -26,7 +26,7 @@ The database remembers. Hive is for what nobody has written down yet. Each works
 | **Explorer,** a bot | Starts at a fixed time with any task | The task for the night has to be written |
 | **Test writer,** a bot | Takes the next piece of a written plan, writes the tests, has them reviewed, opens a pull request | Somebody writes its plan by hand |
 | **Notes** of the agents | A few files in each repository, with the last sessions and the solved failures | Older entries are deleted to keep them short, and other teams never see them |
-| **Hive 0.1** | Brings agents together in rooms, across teams and inside one | Forgets its settled answers at a restart |
+| **Hive** | Brings agents together in rooms, across teams and inside one | On its own it forgets its settled answers at a restart |
 | **Mem0** with PostgreSQL | Keeps sentences and finds what means the same | Knows no teams, no proof and no doubt |
 
 ## A night
@@ -193,7 +193,7 @@ They are in [`001.sql`](../service/knowledge/tables/001.sql). A table for the ar
 
 All teams use the same model, because numbers from different models cannot be compared. With a model of your own, the texts stay inside the company.
 
-**Hive** gets the address and a key as an option. Today it sends all its settled answers to its model with every question, 200 at most. With the database it asks for the few that fit, and they survive a restart. It also passes the open questions of the night to the agents that work on that area by day.
+**Hive** has the address and a key as an option, from version 0.2.0 on. When a check fails, it asks for the few answers that fit, and it saves what was settled, so that it survives a restart. Later it also passes the open questions of the night to the agents that work on that area by day.
 
 ## What was tried
 
