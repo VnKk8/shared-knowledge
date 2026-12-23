@@ -1,6 +1,6 @@
 [project]
 name = "knowledge"
-version = "0.1.0"
+version = "0.2.0"
 description = "One database of what all teams and their agents have found out"
 requires-python = ">=3.12"
 dependencies = [

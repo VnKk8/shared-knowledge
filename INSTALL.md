@@ -260,7 +260,7 @@ The old keys work again.
 The numbers of all versions are on the page of the [releases](https://github.com/VnKk8/shared-knowledge/releases). Make a backup first. Then, in the folder `infrastructure`:
 
 1. Read in the [changelog](CHANGELOG.md) what is new, and whether there is something else to do.
-2. Write the new number into the file `.env`, for example `KNOWLEDGE_VERSION=0.1.0`.
+2. Write the new number into the file `.env`, for example `KNOWLEDGE_VERSION=0.2.0`.
 3. Start again:
 
    ```text

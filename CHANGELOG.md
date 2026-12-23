@@ -6,6 +6,8 @@ Every pull request that changes something for them adds a line under **Unrelease
 
 ## Unreleased
 
+## 0.2.0 (2026-12-23)
+
 - **Hive can use the database,** from Hive 0.2.0 on: it asks when a check fails and saves what was settled. How to connect it: [INSTALL](INSTALL.md#hive).
 - **The search says who may read an entry** (`visible_to`), so that a program that passes answers on, such as Hive, knows whom it may tell.
 - **If the embedding model hangs,** a search waits for it 3 seconds instead of 5, and then answers with the search by words.
