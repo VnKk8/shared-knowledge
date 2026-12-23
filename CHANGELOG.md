@@ -6,6 +6,8 @@ Every pull request that changes something for them adds a line under **Unrelease
 
 ## Unreleased
 
+- **The guide has notes for Linux:** [what is different there](INSTALL.md#on-linux), how to save the database every night, and why `ufw` does not protect the port.
+
 ## 0.2.0 (2026-12-23)
 
 - **Hive can use the database,** from Hive 0.2.0 on: it asks when a check fails and saves what was settled. How to connect it: [INSTALL](INSTALL.md#hive).

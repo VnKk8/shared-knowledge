@@ -12,7 +12,7 @@ This guide starts from nothing. You need no knowledge of databases. Do the steps
 
 ## What you need
 
-- **A computer that stays on,** with [Docker](https://docs.docker.com/get-docker/) and Git. To try it, your own PC is enough.
+- **A computer that stays on,** with an Intel or AMD processor, [Docker](https://docs.docker.com/get-docker/) and Git. To try it, your own PC is enough. For a server with Linux look at [On Linux](#on-linux) first.
 - **Python 3.10 or newer** for step 2.
 - **The address, the key and the name of the embedding model.** That is the model that turns a sentence into numbers. The people who run your language model know all three.
 - **A Bash terminal.** On Linux and macOS it is the normal one. On Windows open **Git Bash** (it comes with Git) and type this line first, every time you open it. Without it, Windows changes some of the paths below:
@@ -28,6 +28,31 @@ docker info
 ```
 
 **You should see** a long list without an error at the end. If you see "cannot connect", start Docker Desktop and wait until it says that it is running. If you see "permission denied" on Linux, write `sudo` before every line that starts with `docker`.
+
+### On Linux
+
+The guide is the same, in the normal terminal. These things are different:
+
+- **Install Docker** as [Docker describes it for your system](https://docs.docker.com/engine/install/). The packages that come with some systems do not have `docker compose`. This has to show a version:
+
+  ```text
+  docker compose version
+  ```
+
+- **Let Docker start by itself** when the computer starts. The database then starts too:
+
+  ```text
+  sudo systemctl enable --now docker
+  ```
+
+- **If you need `sudo`,** it goes inside the brackets where a line has some, as in step 4: `export KNOWLEDGE_KEY=$(sudo docker compose run ...`.
+- **If other people have an account on this computer,** only you should be able to read the passwords. Type this in step 3, after you have saved `.env`:
+
+  ```text
+  chmod 600 .env
+  ```
+
+Steps 3 to 5, the backup and the restore are tested on Ubuntu 24.04 with every change. Other systems should work too, but we have not tried them.
 
 ## 1. Get the files
 
@@ -131,7 +156,7 @@ Until now only this computer can reach the server. That is enough to try it.
 
 For the others, put a web server with **HTTPS** in front of it that passes everything on to `127.0.0.1:8100`. Your company surely has one (nginx, Caddy or a gateway). Ask those people for a name such as `https://knowledge.example.com` with a certificate.
 
-If that web server runs on **another computer**, it cannot reach `127.0.0.1` on yours. Then write `KNOWLEDGE_LISTEN=0.0.0.0:8100` into `.env`, start again, and ask them to let only their web server reach port 8100.
+If that web server runs on **another computer**, it cannot reach `127.0.0.1` on yours. Then write `KNOWLEDGE_LISTEN=0.0.0.0:8100` into `.env`, start again, and ask them to let only their web server reach port 8100. **On Linux, `ufw` is not enough for that:** Docker opens its ports past it. Use the firewall of your network.
 
 Do not open port 8100 to everybody: without HTTPS, everybody on the way can read the keys.
 
@@ -240,6 +265,14 @@ docker compose cp postgres:/tmp/knowledge.sql knowledge.sql
 ```
 
 **You should see** the file `knowledge.sql` in the folder `infrastructure`. Copy it to another computer.
+
+**On Linux** `cron` can do it every night at 2. Type `sudo crontab -e` and add this as one line, with the place of your folder:
+
+```text
+0 2 * * * cd /home/you/shared-knowledge/infrastructure && docker compose exec -T postgres pg_dump -U postgres -d knowledge -f /tmp/knowledge.sql && docker compose cp postgres:/tmp/knowledge.sql knowledge.sql && chmod 600 knowledge.sql
+```
+
+Look the next morning whether `knowledge.sql` is from this night. The next night replaces it, so copy it to another computer every day.
 
 ## Restore on a new server
 
