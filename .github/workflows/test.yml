@@ -56,6 +56,7 @@ jobs:
           (cd infrastructure && docker compose down -v)
           bash restore.sh
           ask
+          bash backup.sh  # the restored file must not be in the way
           test "$(cd infrastructure && docker compose exec -T knowledge id -u)" = 1000
           ! (cd infrastructure && docker compose exec -T knowledge env) | grep -i 'PGPASSWORD\|ADMIN_URL'
       # What was tested here is what gets released.

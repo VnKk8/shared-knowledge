@@ -283,6 +283,7 @@ docker compose up -d --wait postgres
 docker compose run --rm admin users
 docker compose cp knowledge.sql postgres:/tmp/knowledge.sql
 docker compose exec -T postgres psql -q -v ON_ERROR_STOP=1 -U postgres -d knowledge -f /tmp/knowledge.sql
+docker compose exec -T postgres rm /tmp/knowledge.sql
 docker compose up -d --wait knowledge
 ```
 

@@ -7,6 +7,7 @@ Every pull request that changes something for them adds a line under **Unrelease
 ## Unreleased
 
 - **The guide has notes for Linux:** [what is different there](INSTALL.md#on-linux), how to save the database every night, and why `ufw` does not protect the port.
+- **Fixed in the guide: after a restore on Linux, the next backup failed** with `Permission denied`. If you have restored a server, type this once in the folder `infrastructure`: `docker compose exec -T postgres rm -f /tmp/knowledge.sql`.
 
 ## 0.2.0 (2026-12-23)
 
